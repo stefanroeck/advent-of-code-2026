@@ -4,11 +4,18 @@ use crate::day_setup::Part;
 use crate::day_setup::read_file;
 
 pub fn run() {
-    assert_eq!(solve(Part::SampleFirst), 186276);
-    assert_eq!(solve(Part::First), 71020800);
+    assert_eq!(solve(Part::SampleFirst, Strategy::Most), 186276);
+    assert_eq!(solve(Part::First, Strategy::Most), 71020800);
+    assert_eq!(solve(Part::SampleFirst, Strategy::Least), 193050);
+    assert_eq!(solve(Part::First, Strategy::Least), 31507434);
 }
 
-fn solve(part: Part) -> u32 {
+enum Strategy {
+    Most,
+    Least,
+}
+
+fn solve(part: Part, strategy: Strategy) -> u32 {
     let input = read_file(1, part);
     let mut counts: HashMap<u32, usize> = HashMap::new();
 
@@ -19,7 +26,10 @@ fn solve(part: Part) -> u32 {
     }
 
     let mut entries: Vec<_> = counts.iter().collect();
-    entries.sort_by(|a, b| b.1.cmp(a.1));
+    entries.sort_by(|a, b| match strategy {
+        Strategy::Most => b.1.cmp(a.1),
+        Strategy::Least => a.1.cmp(b.1),
+    });
 
     let result: u32 = entries
         .get(..3)
