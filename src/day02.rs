@@ -2,10 +2,8 @@ use crate::day_setup::Part;
 use crate::day_setup::read_file;
 
 pub fn run() {
-    let input = read_file(2, Part::First)
-        .get(0)
-        .expect("Expected first row")
-        .clone();
+    let file_data = read_file(2, Part::First);
+    let input = file_data.first().expect("Expected first row");
 
     assert_eq!(solve_part1("obbvb"), 16);
     assert_eq!(solve_part1("roygbv"), 11);
