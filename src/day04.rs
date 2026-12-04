@@ -38,9 +38,6 @@ fn solve(barcode_str: &str) -> usize {
             continue;
         }
         for len in 2..=barcode.len() {
-            if len > barcode.len() {
-                panic!("no solution found found for {}", barcode);
-            }
             // fill up barcode with beginning, if length doesn't divide len for equally sized chunks
             let barcode_to_check = match barcode.len() % len {
                 0 => barcode,
@@ -69,6 +66,8 @@ fn solve(barcode_str: &str) -> usize {
             if chars_in_chunk_alligned {
                 instruction_count += len;
                 break;
+            } else if barcode.len() == len {
+                panic!("no solution found found for {}", barcode);
             }
         }
     }
