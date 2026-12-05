@@ -1,14 +1,40 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 pub fn run() {
-    assert_eq!(solve("[9] [*9] [/2] [1->9] [oct] [bksp]"), 4268);
+    // part 1
     assert_eq!(
-        solve("[/3] [*9] [1->9] [*6] [bksp] [oct] [3] [0->9] [6]"),
+        solve("[9] [*9] [/2] [1->9] [oct] [bksp]", Limit::Buttoncount(3)),
+        4268
+    );
+    assert_eq!(
+        solve(
+            "[/3] [*9] [1->9] [*6] [bksp] [oct] [3] [0->9] [6]",
+            Limit::Buttoncount(3)
+        ),
         20946
     );
+
+    //part 2
+    assert_eq!(
+        solve("[9] [*9] [/2] [1->9] [oct] [bksp]", Limit::Displaylength(4)),
+        35332647
+    );
+
+    assert_eq!(
+        solve(
+            "[/3] [*9] [1->9] [*6] [bksp] [oct] [3] [0->9] [6]",
+            Limit::Displaylength(4)
+        ),
+        38466243
+    )
 }
 
-#[derive(Debug)]
+enum Limit {
+    Buttoncount(u32),
+    Displaylength(u32),
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
 enum Operand {
     Append(u32),
     Mult(u32),
@@ -38,41 +64,65 @@ impl Operand {
     }
 }
 
-const BUTTON_COUNT: u32 = 3;
+fn solve(buttons: &str, limit: Limit) -> u32 {
+    let operands = to_operands(buttons);
 
-fn solve(buttons: &str) -> u32 {
-    let operands: Vec<Operand> = buttons
-        .split(" ")
-        .map(|b| b.trim_start_matches("[").trim_end_matches("]"))
-        .map(|b| to_button(b))
-        .collect();
-
-    let mut numbers: HashSet<u32> = HashSet::new();
+    let mut numbers: HashMap<u32, HashSet<&Operand>> = HashMap::new();
     let mut display: u32 = 0;
-    find_numbers(&mut display, &operands, &mut numbers, 1);
+    find_numbers(&mut display, &operands, &mut numbers, 1, &limit);
 
-    println!("{:?}", numbers);
-
-    return numbers.iter().sum();
+    return numbers.keys().sum();
 }
 
-fn find_numbers(
+fn find_numbers<'a>(
     display: &mut u32,
-    operands: &Vec<Operand>,
-    numbers: &mut HashSet<u32>,
+    operands: &'a Vec<Operand>,
+    numbers: &mut HashMap<u32, HashSet<&'a Operand>>,
     level: u32,
+    limit: &Limit,
 ) {
-    if level > BUTTON_COUNT {
+    if let Limit::Buttoncount(max) = limit
+        && level > *max
+    {
         return;
     }
+
     for op in operands {
         let mut new_display = op.apply(*display);
-        numbers.insert(new_display);
-        find_numbers(&mut new_display, operands, numbers, level + 1);
+        if let Limit::Displaylength(max_display_length) = limit
+            && new_display.to_string().len() as u32 > *max_display_length
+        {
+            // it only gets longer, so doesn't make sense to descent into next level
+            continue;
+        }
+
+        if *display == new_display {
+            // ignore noops
+            continue;
+        }
+
+        if let Some(n) = numbers.get(&new_display)
+            && n.contains(op)
+        {
+            // continue if we already applied the operand on the number once
+            continue;
+        }
+
+        let existing = numbers.entry(new_display).or_insert(HashSet::new());
+        existing.insert(op);
+
+        find_numbers(&mut new_display, operands, numbers, level + 1, limit);
     }
 }
 
-fn to_button(s: &str) -> Operand {
+fn to_operands(s: &str) -> Vec<Operand> {
+    s.split(" ")
+        .map(|b| b.trim_start_matches("[").trim_end_matches("]"))
+        .map(|b| to_operand(b))
+        .collect()
+}
+
+fn to_operand(s: &str) -> Operand {
     if s.len() == 1 {
         Operand::Append(s.parse::<u32>().unwrap())
     } else if s.starts_with("*") {
