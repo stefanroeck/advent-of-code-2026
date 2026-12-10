@@ -14,7 +14,7 @@ pub fn read_file(day: u32, part: Part) -> Vec<String> {
         //Part::Second => "02",
     };
     let prefix = match day {
-        0..9 => format!("0{day}"),
+        0..=9 => format!("0{day}"),
         d => d.to_string(),
     };
 

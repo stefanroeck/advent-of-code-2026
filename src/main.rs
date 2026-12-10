@@ -5,6 +5,7 @@ mod day04;
 mod day05;
 mod day06;
 mod day08;
+mod day09;
 mod day_setup;
 
 fn main() {
@@ -16,6 +17,7 @@ fn main() {
     puzzles.push(day05::run);
     puzzles.push(day06::run);
     puzzles.push(day08::run);
+    puzzles.push(day09::run);
 
     puzzles.iter().last().unwrap()();
 }
